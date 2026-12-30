@@ -1,0 +1,47 @@
+{
+  "model_version": "vellamai-risk-v1-2026-12-28",
+  "selected_model_name": "RandomForestEnsemble",
+  "trained_at": "2026-12-28T05:45:36+00:00",
+  "dataset_hash": "06de59755a1f236a",
+  "data_provenance": "synthetic_benchmark",
+  "is_synthetic": true,
+  "seed": 42,
+  "python_version": "3.14.6",
+  "feature_count": 18,
+  "feature_names": [
+    "rain_1h_mm",
+    "rain_6h_mm",
+    "rain_24h_mm",
+    "rain_72h_mm",
+    "rain_intensity_ratio",
+    "rain_acceleration",
+    "water_level_cm",
+    "water_level_rate_cm_hr",
+    "water_level_accel_cm_hr2",
+    "water_level_delta_6h_cm",
+    "water_level_pct_of_baseline",
+    "elevation_m",
+    "relative_elevation_m",
+    "slope_pct",
+    "low_lying_indicator",
+    "hist_flood_freq",
+    "antecedent_wetness_index",
+    "monsoon_season_flag"
+  ],
+  "risk_classes": [
+    "Low",
+    "Moderate",
+    "High",
+    "Critical"
+  ],
+  "split_sizes": {
+    "train": 1560,
+    "val": 360,
+    "test": 480
+  },
+  "hyperparameters": {
+    "n_trees": 35,
+    "max_depth": 7,
+    "min_samples_leaf": 6
+  }
+}

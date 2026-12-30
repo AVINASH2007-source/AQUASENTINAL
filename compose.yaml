@@ -1,0 +1,62 @@
+name: vellamai
+x-backend: &backend
+  build: ./backend
+  environment:
+    DB_MODE: postgres
+    POSTGRES_HOST: db
+    POSTGRES_PORT: 5432
+    POSTGRES_DB: ${POSTGRES_DB:-vellamai}
+    POSTGRES_USER: ${POSTGRES_USER:-vellamai}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    SESSION_SECURE: ${SESSION_SECURE:-1}
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    GEO_EXTERNAL: ${GEO_EXTERNAL:-0}
+    GEO_SEARCH_URL: ${GEO_SEARCH_URL:-https://geocoding-api.open-meteo.com/v1/search}
+    GEO_WEATHER_URL: ${GEO_WEATHER_URL:-https://api.open-meteo.com/v1/forecast}
+    GEO_ELEVATION_URL: ${GEO_ELEVATION_URL:-https://api.open-meteo.com/v1/elevation}
+    GEO_OVERPASS_URL: ${GEO_OVERPASS_URL:-https://overpass-api.de/api/interpreter}
+    GEO_OSRM_URL: ${GEO_OSRM_URL:-https://router.project-osrm.org/route/v1/driving}
+
+services:
+  db:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vellamai}
+      POSTGRES_USER: ${POSTGRES_USER:-vellamai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *backend
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-ec", "alembic upgrade head && python -m app.intelligence.runtime"]
+  api:
+    <<: *backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health/ready', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  frontend:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5173:80"
+volumes:
+  pgdata:
