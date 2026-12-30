@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: aquasentinal
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health/ready
+    envVars:
+      - key: DB_MODE
+        value: demo
+      - key: DEMO_FILE
+        value: /tmp/aquasentinal.db
+      - key: GEO_EXTERNAL
+        value: "1"
+      - key: LOG_LEVEL
+        value: INFO

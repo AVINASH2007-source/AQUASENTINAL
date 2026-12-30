@@ -115,6 +115,14 @@ def create_app(config: Settings | None = None) -> FastAPI:
         return schema
 
     api.openapi=openapi_schema
+
+    # In single-container production deploys (e.g., Render), serve built SPA on same origin.
+    from pathlib import Path
+    from fastapi.staticfiles import StaticFiles
+    spa_dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+    if spa_dist.is_dir():
+        api.mount("/", StaticFiles(directory=str(spa_dist), html=True), name="spa")
+
     return api
 
 
