@@ -1,0 +1,15 @@
+backend/.venv
+backend/vellamai.db
+backend/vellamai.db-*
+frontend/node_modules
+frontend/dist
+__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.git
+.env
+.env.*
+*.pptx
+*.ndjson
+aquasentinel_slide_media

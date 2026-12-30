@@ -1,0 +1,15 @@
+{
+  "services": {
+    "aquasentinal": {
+      "root": ".",
+      "runtime": "container",
+      "entrypoint": "Dockerfile"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": { "service": "aquasentinal" }
+    }
+  ]
+}
